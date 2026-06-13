@@ -1,0 +1,127 @@
+.strip-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 0 1.25rem 3rem;
+  width: 100%;
+}
+
+.strip-page__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--clr-muted);
+}
+
+/* ── The strip card ──────────────────────────────────────── */
+.strip {
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-lift);
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.strip__header {
+  background: var(--clr-plum);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.strip__wordmark {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--clr-amber);
+  letter-spacing: 0.04em;
+}
+
+.strip__frames {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: #f0ecea;
+}
+
+.strip__frame {
+  border-radius: 4px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--clr-plum);
+}
+
+.strip__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.strip__footer {
+  padding: 0.65rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--clr-plum);
+}
+
+.strip__date,
+.strip__mood {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.06em;
+}
+
+.strip__mood {
+  text-transform: capitalize;
+  color: var(--clr-amber-lt);
+}
+
+/* ── Action buttons ──────────────────────────────────────── */
+.strip-page__actions {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 300px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.18s ease;
+}
+
+.action-btn--ghost {
+  background: transparent;
+  border: 1.5px solid var(--clr-plum);
+  color: var(--clr-plum);
+}
+
+.action-btn--ghost:hover {
+  background: var(--clr-plum);
+  color: #fff;
+}
+
+.action-btn--primary {
+  background: var(--clr-amber);
+  color: var(--clr-plum);
+  font-weight: 700;
+  box-shadow: 0 3px 14px rgba(232,168,56,0.35);
+  border: none;
+}
+
+.action-btn--primary:hover {
+  background: var(--clr-amber-lt);
+}

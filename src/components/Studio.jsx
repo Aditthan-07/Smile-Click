@@ -1,0 +1,187 @@
+import { useRef, useState, useCallback } from 'react'
+import Webcam from 'react-webcam'
+import { motion, AnimatePresence } from 'framer-motion'
+import { usePhotoSequence, MOOD_NAMES, getMoodFilter } from '../hooks/usePhotoSequence'
+import Strip from './Strip'
+import './Studio.css'
+
+const VIDEO_CONSTRAINTS = {
+  width: { ideal: 1280 },
+  height: { ideal: 720 },
+  facingMode: 'user',
+}
+
+const Studio = ({ onExit }) => {
+  const webcamRef = useRef(null)
+  const [camStatus, setCamStatus] = useState('pending') // pending | ready | denied | error
+  const [camError, setCamError] = useState('')
+
+  const handleCamReady = useCallback(() => setCamStatus('ready'), [])
+
+  const handleCamError = useCallback((err) => {
+    const msg = err?.message ?? String(err)
+    if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('notallowed')) {
+      setCamStatus('denied')
+    } else {
+      setCamStatus('error')
+      setCamError(msg)
+    }
+  }, [])
+
+  const {
+    photos, countdown, isCapturing, isDone,
+    activeMood, setActiveMood,
+    startSequence, reset,
+  } = usePhotoSequence(webcamRef)
+
+  return (
+    <div className="studio">
+      <header className="studio__header">
+        <button className="studio__back" onClick={onExit} aria-label="Back to home">
+          ← Back
+        </button>
+        <div className="wordmark wordmark--sm">
+          <span className="wordmark__smile">Smile</span>
+          <span className="wordmark__click">Click</span>
+        </div>
+        <div className="studio__spacer" />
+      </header>
+
+      <AnimatePresence mode="wait">
+        {!isDone ? (
+          <motion.div
+            key="capture"
+            className="studio__capture"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="viewfinder">
+              {camStatus === 'denied' && (
+                <div className="cam-error">
+                  <span className="cam-error__icon">🚫</span>
+                  <p className="cam-error__title">Camera access denied</p>
+                  <p className="cam-error__body">
+                    Open your browser's site settings, allow camera access
+                    for this page, then refresh.
+                  </p>
+                </div>
+              )}
+              {camStatus === 'error' && (
+                <div className="cam-error">
+                  <span className="cam-error__icon">⚠️</span>
+                  <p className="cam-error__title">Camera unavailable</p>
+                  <p className="cam-error__body">
+                    {camError || 'Could not access your camera. Make sure no other app is using it, then refresh.'}
+                  </p>
+                </div>
+              )}
+              {camStatus === 'pending' && (
+                <div className="cam-error">
+                  <span className="cam-error__icon cam-error__icon--spin">◌</span>
+                  <p className="cam-error__title">Waiting for camera…</p>
+                  <p className="cam-error__body">
+                    Allow camera access when your browser asks.
+                  </p>
+                </div>
+              )}
+
+              <div
+                className="viewfinder__feed"
+                style={{
+                  filter: getMoodFilter(activeMood),
+                  opacity: camStatus === 'ready' ? 1 : 0,
+                  pointerEvents: camStatus === 'ready' ? 'auto' : 'none',
+                }}
+              >
+                <Webcam
+                  ref={webcamRef}
+                  audio={false}
+                  screenshotFormat="image/jpeg"
+                  className="viewfinder__video"
+                  mirrored
+                  videoConstraints={VIDEO_CONSTRAINTS}
+                  onUserMedia={handleCamReady}
+                  onUserMediaError={handleCamError}
+                />
+              </div>
+
+              <AnimatePresence>
+                {countdown && (
+                  <motion.div
+                    key={countdown}
+                    className="viewfinder__countdown"
+                    initial={{ scale: 1.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.7, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {countdown}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="viewfinder__corners" aria-hidden="true">
+                <span /><span /><span /><span />
+              </div>
+            </div>
+
+            <div className="mood-bar">
+              <span className="mood-bar__label">Mood</span>
+              <div className="mood-bar__pills">
+                {MOOD_NAMES.map((mood) => (
+                  <button
+                    key={mood}
+                    className={`mood-pill ${activeMood === mood ? 'mood-pill--active' : ''}`}
+                    onClick={() => setActiveMood(mood)}
+                    disabled={isCapturing}
+                  >
+                    {mood}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <motion.button
+              className="shoot-btn"
+              onClick={startSequence}
+              disabled={isCapturing || camStatus !== 'ready'}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+            >
+              {isCapturing ? (
+                <span className="shoot-btn__label">Shooting…</span>
+              ) : camStatus !== 'ready' ? (
+                <span className="shoot-btn__label">Waiting for camera…</span>
+              ) : (
+                <>
+                  <span className="shoot-btn__icon">●</span>
+                  <span className="shoot-btn__label">Take 3 Shots</span>
+                </>
+              )}
+            </motion.button>
+
+            {isCapturing && (
+              <p className="studio__hint">
+                Hold still — 3 snaps with a countdown each!
+              </p>
+            )}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="result"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+          >
+            <Strip photos={photos} onReshoot={reset} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export default Studio
