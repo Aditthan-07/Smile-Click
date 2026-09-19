@@ -70,6 +70,7 @@ const Strip = ({ photos, onReshoot }) => {
   const [themeKey, setThemeKey] = useState('plum')
   const [caption, setCaption] = useState('')
   const [selectedStickers, setSelectedStickers] = useState(['sparkles'])
+  const [layoutMode, setLayoutMode] = useState('vertical') // 'vertical' | 'grid'
 
   const theme = STRIP_THEMES[themeKey] || STRIP_THEMES.plum
 
@@ -85,7 +86,14 @@ const Strip = ({ photos, onReshoot }) => {
     const canvas = await html2canvas(el, { useCORS: true, scale: 2 })
     const link = document.createElement('a')
     link.href = canvas.toDataURL('image/jpeg', 0.92)
-    link.download = `smileclick-${Date.now()}.jpg`
+    link.download = `smileclick-${layoutMode}-${Date.now()}.jpg`
+    link.click()
+  }, [layoutMode])
+
+  const handleDownloadSingle = useCallback((src, index) => {
+    const link = document.createElement('a')
+    link.href = src
+    link.download = `smileclick-snap-${index + 1}-${Date.now()}.jpg`
     link.click()
   }, [])
 
@@ -95,6 +103,26 @@ const Strip = ({ photos, onReshoot }) => {
 
       {/* Strip Customization Controls */}
       <div className="strip-customizer">
+        <div className="customizer-section">
+          <span className="customizer-label">Layout Style</span>
+          <div className="layout-pills">
+            <button
+              type="button"
+              className={`layout-pill ${layoutMode === 'vertical' ? 'layout-pill--active' : ''}`}
+              onClick={() => setLayoutMode('vertical')}
+            >
+              🎞️ Classic Strip
+            </button>
+            <button
+              type="button"
+              className={`layout-pill ${layoutMode === 'grid' ? 'layout-pill--active' : ''}`}
+              onClick={() => setLayoutMode('grid')}
+            >
+              🔲 Grid Collage
+            </button>
+          </div>
+        </div>
+
         <div className="customizer-section">
           <label htmlFor="caption-input" className="customizer-label">Custom Keepsake Note</label>
           <input
@@ -144,7 +172,7 @@ const Strip = ({ photos, onReshoot }) => {
 
       <motion.div
         id="sc-strip"
-        className="strip"
+        className={`strip strip--${layoutMode}`}
         style={{
           '--strip-header-bg': theme.headerBg,
           '--strip-header-color': theme.headerColor,
@@ -170,7 +198,7 @@ const Strip = ({ photos, onReshoot }) => {
           )}
         </div>
 
-        <div className="strip__frames">
+        <div className={`strip__frames strip__frames--${layoutMode}`}>
           {photos.map((photo, i) => (
             <motion.div
               key={i}
@@ -215,6 +243,24 @@ const Strip = ({ photos, onReshoot }) => {
           Download Strip
         </motion.button>
       </div>
+
+      {photos.length > 0 && (
+        <div className="single-downloads">
+          <span className="single-downloads__label">Save Individual Photos</span>
+          <div className="single-downloads__buttons">
+            {photos.map((photo, i) => (
+              <button
+                key={i}
+                type="button"
+                className="single-download-btn"
+                onClick={() => handleDownloadSingle(photo.src, i)}
+              >
+                Snap #{i + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

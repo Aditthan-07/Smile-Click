@@ -265,3 +265,85 @@
 .action-btn--primary:hover {
   background: var(--clr-amber-lt);
 }
+
+/* ── Layout selector & grid styles ───────────────────────── */
+.layout-pills {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.layout-pill {
+  flex: 1;
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(45, 27, 61, 0.15);
+  color: var(--clr-muted);
+  background: #FAF7F2;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.layout-pill:hover {
+  border-color: var(--clr-plum);
+  color: var(--clr-plum);
+}
+
+.layout-pill--active {
+  background: var(--clr-plum);
+  color: #fff;
+  border-color: var(--clr-plum);
+}
+
+.strip--grid {
+  max-width: 420px;
+}
+
+.strip__frames--grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+/* ── Single photos downloads ─────────────────────────────── */
+.single-downloads {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.single-downloads__label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clr-muted);
+}
+
+.single-downloads__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.single-download-btn {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--clr-surface);
+  border: 1px solid rgba(45, 27, 61, 0.15);
+  color: var(--clr-plum);
+  transition: all 0.15s ease;
+}
+
+.single-download-btn:hover {
+  border-color: var(--clr-plum);
+  background: #f5eff5;
+  transform: translateY(-1px);
+}
+
