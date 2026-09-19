@@ -27,7 +27,37 @@
 
 .studio__back:hover { color: var(--clr-plum); }
 
-.studio__spacer { width: 60px; }
+.studio__sound-btn {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--clr-plum);
+  background: var(--clr-surface);
+  border: 1px solid rgba(45, 27, 61, 0.15);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 4px rgba(45, 27, 61, 0.06);
+  transition: all 0.2s ease;
+}
+
+.studio__sound-btn:hover {
+  border-color: var(--clr-plum);
+  transform: translateY(-1px);
+}
+
+.viewfinder__flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  z-index: 10;
+  pointer-events: none;
+  animation: flash-pulse 0.25s ease-out forwards;
+}
+
+@keyframes flash-pulse {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
 
 .wordmark--sm {
   font-family: var(--font-display);

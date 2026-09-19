@@ -2,6 +2,7 @@ import { useRef, useState, useCallback } from 'react'
 import Webcam from 'react-webcam'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePhotoSequence, MOOD_NAMES, getMoodFilter } from '../hooks/usePhotoSequence'
+import { playBeep, playShutter } from '../utils/audio'
 import Strip from './Strip'
 import './Studio.css'
 
@@ -15,6 +16,8 @@ const Studio = ({ onExit }) => {
   const webcamRef = useRef(null)
   const [camStatus, setCamStatus] = useState('pending') // pending | ready | denied | error
   const [camError, setCamError] = useState('')
+  const [soundEnabled, setSoundEnabled] = useState(true)
+  const [isFlashing, setIsFlashing] = useState(false)
 
   const handleCamReady = useCallback(() => setCamStatus('ready'), [])
 
@@ -34,6 +37,31 @@ const Studio = ({ onExit }) => {
     startSequence, reset,
   } = usePhotoSequence(webcamRef)
 
+  const handleTick = useCallback((label) => {
+    if (!soundEnabled) return
+    if (label === '😄') {
+      playBeep(880, 0.12, 'triangle')
+    } else {
+      playBeep(540, 0.08, 'sine')
+    }
+  }, [soundEnabled])
+
+  const handleSnap = useCallback(() => {
+    if (soundEnabled) {
+      playShutter()
+    }
+    setIsFlashing(true)
+    setTimeout(() => setIsFlashing(false), 260)
+  }, [soundEnabled])
+
+  const handleStartShooting = useCallback(() => {
+    startSequence({
+      onTick: handleTick,
+      onSnap: handleSnap,
+      shotCount: 3,
+    })
+  }, [startSequence, handleTick, handleSnap])
+
   return (
     <div className="studio">
       <header className="studio__header">
@@ -44,7 +72,14 @@ const Studio = ({ onExit }) => {
           <span className="wordmark__smile">Smile</span>
           <span className="wordmark__click">Click</span>
         </div>
-        <div className="studio__spacer" />
+        <button
+          className="studio__sound-btn"
+          onClick={() => setSoundEnabled((prev) => !prev)}
+          aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+          title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+        >
+          {soundEnabled ? '🔊 Sound' : '🔇 Muted'}
+        </button>
       </header>
 
       <AnimatePresence mode="wait">
@@ -107,6 +142,8 @@ const Studio = ({ onExit }) => {
                 />
               </div>
 
+              {isFlashing && <div className="viewfinder__flash" aria-hidden="true" />}
+
               <AnimatePresence>
                 {countdown && (
                   <motion.div
@@ -145,7 +182,7 @@ const Studio = ({ onExit }) => {
 
             <motion.button
               className="shoot-btn"
-              onClick={startSequence}
+              onClick={handleStartShooting}
               disabled={isCapturing || camStatus !== 'ready'}
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.94 }}

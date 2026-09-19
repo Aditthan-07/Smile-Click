@@ -36,18 +36,21 @@ export function usePhotoSequence(webcamRef) {
     return canvas.toDataURL('image/jpeg', 0.92)
   }, [webcamRef])
 
-  const startSequence = useCallback(async () => {
+  const startSequence = useCallback(async (options = {}) => {
+    const { onTick, onSnap, shotCount = 3 } = options
     setIsCapturing(true)
     setPhotos([])
     setIsDone(false)
 
     const captured = []
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < shotCount; i++) {
       for (const label of ['3', '2', '1', '😄']) {
         setCountdown(label)
+        if (onTick) onTick(label)
         await delay(label === '😄' ? 600 : 900)
       }
+      if (onSnap) onSnap()
       const src = captureFrame(activeMood)
       if (src) captured.push({ src, mood: activeMood })
       setCountdown(null)
