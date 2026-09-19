@@ -189,6 +189,73 @@
   max-width: 240px;
 }
 
+.viewfinder__flip-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  background: rgba(45, 27, 61, 0.7);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.viewfinder__flip-btn:hover:not(:disabled) {
+  background: rgba(45, 27, 61, 0.95);
+  transform: scale(1.04);
+}
+
+/* ── Shot bar ────────────────────────────────────────────── */
+.shot-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--clr-surface);
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 6px rgba(45, 27, 61, 0.06);
+}
+
+.shot-bar__label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--clr-muted);
+}
+
+.shot-bar__pills {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.shot-pill {
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  color: var(--clr-muted);
+  transition: all 0.18s ease;
+}
+
+.shot-pill:hover:not(:disabled) {
+  color: var(--clr-plum);
+}
+
+.shot-pill--active {
+  background: var(--clr-plum);
+  color: #fff;
+  box-shadow: 0 1px 6px rgba(45, 27, 61, 0.2);
+}
+
 /* ── Mood bar ────────────────────────────────────────────── */
 .mood-bar {
   width: 100%;

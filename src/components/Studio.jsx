@@ -18,6 +18,8 @@ const Studio = ({ onExit }) => {
   const [camError, setCamError] = useState('')
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [isFlashing, setIsFlashing] = useState(false)
+  const [facingMode, setFacingMode] = useState('user')
+  const [shotCount, setShotCount] = useState(3)
 
   const handleCamReady = useCallback(() => setCamStatus('ready'), [])
 
@@ -29,6 +31,11 @@ const Studio = ({ onExit }) => {
       setCamStatus('error')
       setCamError(msg)
     }
+  }, [])
+
+  const toggleFacingMode = useCallback(() => {
+    setCamStatus('pending')
+    setFacingMode((prev) => (prev === 'user' ? 'environment' : 'user'))
   }, [])
 
   const {
@@ -58,9 +65,9 @@ const Studio = ({ onExit }) => {
     startSequence({
       onTick: handleTick,
       onSnap: handleSnap,
-      shotCount: 3,
+      shotCount,
     })
-  }, [startSequence, handleTick, handleSnap])
+  }, [startSequence, handleTick, handleSnap, shotCount])
 
   return (
     <div className="studio">
@@ -135,14 +142,24 @@ const Studio = ({ onExit }) => {
                   audio={false}
                   screenshotFormat="image/jpeg"
                   className="viewfinder__video"
-                  mirrored
-                  videoConstraints={VIDEO_CONSTRAINTS}
+                  mirrored={facingMode === 'user'}
+                  videoConstraints={{ ...VIDEO_CONSTRAINTS, facingMode }}
                   onUserMedia={handleCamReady}
                   onUserMediaError={handleCamError}
                 />
               </div>
 
               {isFlashing && <div className="viewfinder__flash" aria-hidden="true" />}
+
+              <button
+                className="viewfinder__flip-btn"
+                onClick={toggleFacingMode}
+                disabled={isCapturing}
+                title="Switch Camera (Front/Rear)"
+                aria-label="Switch Camera"
+              >
+                🔄 Flip
+              </button>
 
               <AnimatePresence>
                 {countdown && (
@@ -161,6 +178,22 @@ const Studio = ({ onExit }) => {
 
               <div className="viewfinder__corners" aria-hidden="true">
                 <span /><span /><span /><span />
+              </div>
+            </div>
+
+            <div className="shot-bar">
+              <span className="shot-bar__label">Photos</span>
+              <div className="shot-bar__pills">
+                {[1, 3, 4].map((count) => (
+                  <button
+                    key={count}
+                    className={`shot-pill ${shotCount === count ? 'shot-pill--active' : ''}`}
+                    onClick={() => setShotCount(count)}
+                    disabled={isCapturing}
+                  >
+                    {count} {count === 1 ? 'Shot' : 'Shots'}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -200,14 +233,14 @@ const Studio = ({ onExit }) => {
               ) : (
                 <>
                   <span className="shoot-btn__icon">●</span>
-                  <span className="shoot-btn__label">Take 3 Shots</span>
+                  <span className="shoot-btn__label">Take {shotCount} {shotCount === 1 ? 'Shot' : 'Shots'}</span>
                 </>
               )}
             </motion.button>
 
             {isCapturing && (
               <p className="studio__hint">
-                Hold still — 3 snaps with a countdown each!
+                Hold still — {shotCount} {shotCount === 1 ? 'snap' : 'snaps'} with a countdown each!
               </p>
             )}
           </motion.div>
