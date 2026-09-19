@@ -80,6 +80,8 @@ const Strip = ({ photos, onReshoot }) => {
     )
   }, [])
 
+  const [copyStatus, setCopyStatus] = useState('') // '' | 'copied' | 'unsupported' | 'error'
+
   const handleDownload = useCallback(async () => {
     const el = document.getElementById('sc-strip')
     if (!el) return
@@ -96,6 +98,58 @@ const Strip = ({ photos, onReshoot }) => {
     link.download = `smileclick-snap-${index + 1}-${Date.now()}.jpg`
     link.click()
   }, [])
+
+  const handleCopyImage = useCallback(async () => {
+    try {
+      const el = document.getElementById('sc-strip')
+      if (!el) return
+      const canvas = await html2canvas(el, { useCORS: true, scale: 2 })
+      canvas.toBlob(async (blob) => {
+        if (!blob) return
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([
+              new window.ClipboardItem({ 'image/png': blob })
+            ])
+            setCopyStatus('copied')
+            setTimeout(() => setCopyStatus(''), 2000)
+          } catch {
+            setCopyStatus('error')
+            setTimeout(() => setCopyStatus(''), 2000)
+          }
+        } else {
+          setCopyStatus('unsupported')
+          setTimeout(() => setCopyStatus(''), 2000)
+        }
+      }, 'image/png')
+    } catch {
+      setCopyStatus('error')
+      setTimeout(() => setCopyStatus(''), 2000)
+    }
+  }, [])
+
+  const handleShare = useCallback(async () => {
+    try {
+      const el = document.getElementById('sc-strip')
+      if (!el) return
+      const canvas = await html2canvas(el, { useCORS: true, scale: 2 })
+      canvas.toBlob(async (blob) => {
+        if (!blob) return
+        const file = new File([blob], `smileclick-${Date.now()}.png`, { type: 'image/png' })
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'My SmileClick Photobooth Strip',
+            text: 'Look at our photo booth strip from SmileClick! 📸✨',
+          })
+        } else {
+          handleCopyImage()
+        }
+      }, 'image/png')
+    } catch {
+      handleCopyImage()
+    }
+  }, [handleCopyImage])
 
   return (
     <div className="strip-page">
@@ -234,13 +288,29 @@ const Strip = ({ photos, onReshoot }) => {
         <button className="action-btn action-btn--ghost" onClick={onReshoot}>
           Reshoot
         </button>
+        <button
+          className="action-btn action-btn--ghost"
+          onClick={handleCopyImage}
+          title="Copy strip image to clipboard"
+        >
+          {copyStatus === 'copied' ? '✓ Copied' : copyStatus === 'unsupported' ? 'Clipboard N/A' : '📋 Copy'}
+        </button>
+        {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+          <button
+            className="action-btn action-btn--ghost"
+            onClick={handleShare}
+            title="Share strip"
+          >
+            ↗️ Share
+          </button>
+        )}
         <motion.button
           className="action-btn action-btn--primary"
           onClick={handleDownload}
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
         >
-          Download Strip
+          Download
         </motion.button>
       </div>
 

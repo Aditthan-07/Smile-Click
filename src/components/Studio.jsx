@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react'
+import { useRef, useState, useCallback, useEffect } from 'react'
 import Webcam from 'react-webcam'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePhotoSequence, MOOD_NAMES, MOOD_SWATCHES, getMoodFilter } from '../hooks/usePhotoSequence'
@@ -68,6 +68,27 @@ const Studio = ({ onExit }) => {
       shotCount,
     })
   }, [startSequence, handleTick, handleSnap, shotCount])
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+
+      if (e.code === 'Space' && !isCapturing && !isDone && camStatus === 'ready') {
+        e.preventDefault()
+        handleStartShooting()
+      } else if ((e.key === 'm' || e.key === 'M') && !isCapturing) {
+        e.preventDefault()
+        const currentIndex = MOOD_NAMES.indexOf(activeMood)
+        const nextIndex = (currentIndex + 1) % MOOD_NAMES.length
+        setActiveMood(MOOD_NAMES[nextIndex])
+      } else if (e.key === 'Escape') {
+        onExit()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isCapturing, isDone, camStatus, activeMood, setActiveMood, handleStartShooting, onExit])
 
   return (
     <div className="studio">
@@ -238,9 +259,13 @@ const Studio = ({ onExit }) => {
               )}
             </motion.button>
 
-            {isCapturing && (
+            {isCapturing ? (
               <p className="studio__hint">
                 Hold still — {shotCount} {shotCount === 1 ? 'snap' : 'snaps'} with a countdown each!
+              </p>
+            ) : (
+              <p className="studio__shortcuts-hint" aria-hidden="true">
+                <kbd>Space</kbd> Shoot &middot; <kbd>M</kbd> Mood &middot; <kbd>Esc</kbd> Exit
               </p>
             )}
           </motion.div>
