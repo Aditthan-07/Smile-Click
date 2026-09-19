@@ -8,6 +8,26 @@ const MOODS = {
   Arctic: 'saturate(0.6) hue-rotate(190deg) brightness(1.1)',
   Lush:   'hue-rotate(80deg) saturate(1.6) brightness(1.05)',
   Dusk:   'sepia(0.5) hue-rotate(320deg) saturate(1.4) brightness(0.95)',
+  Vintage: 'sepia(0.45) contrast(0.95) brightness(1.08) saturate(1.15)',
+  Cyberpunk: 'hue-rotate(145deg) saturate(2.2) contrast(1.25) brightness(1.05)',
+  Sunset: 'sepia(0.3) saturate(1.8) hue-rotate(345deg) brightness(1.02)',
+  Monochrome: 'grayscale(1) contrast(1.45) brightness(1.02)',
+  Pastel: 'brightness(1.22) saturate(0.85) contrast(0.92)',
+}
+
+export const MOOD_SWATCHES = {
+  Golden: '#E8A838',
+  Dreamy: '#CDB4DB',
+  Vivid: '#FF6B6B',
+  Noir: '#495057',
+  Arctic: '#4CC9F0',
+  Lush: '#52B788',
+  Dusk: '#7209B7',
+  Vintage: '#D4A373',
+  Cyberpunk: '#00F0FF',
+  Sunset: '#F77F00',
+  Monochrome: '#111111',
+  Pastel: '#FFC6FF',
 }
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))

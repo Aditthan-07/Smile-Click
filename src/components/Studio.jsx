@@ -1,7 +1,7 @@
 import { useRef, useState, useCallback } from 'react'
 import Webcam from 'react-webcam'
 import { motion, AnimatePresence } from 'framer-motion'
-import { usePhotoSequence, MOOD_NAMES, getMoodFilter } from '../hooks/usePhotoSequence'
+import { usePhotoSequence, MOOD_NAMES, MOOD_SWATCHES, getMoodFilter } from '../hooks/usePhotoSequence'
 import { playBeep, playShutter } from '../utils/audio'
 import Strip from './Strip'
 import './Studio.css'
@@ -174,6 +174,11 @@ const Studio = ({ onExit }) => {
                     onClick={() => setActiveMood(mood)}
                     disabled={isCapturing}
                   >
+                    <span
+                      className="mood-pill__dot"
+                      style={{ backgroundColor: MOOD_SWATCHES[mood] }}
+                      aria-hidden="true"
+                    />
                     {mood}
                   </button>
                 ))}
