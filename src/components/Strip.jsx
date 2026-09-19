@@ -1,8 +1,56 @@
-import { useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import html2canvas from 'html2canvas'
 import { motion } from 'framer-motion'
 import { getMoodFilter } from '../hooks/usePhotoSequence'
 import './Strip.css'
+
+const STRIP_THEMES = {
+  plum: {
+    name: 'Plum Classic',
+    headerBg: '#2D1B3D',
+    headerColor: '#E8A838',
+    frameBg: '#f0ecea',
+    footerBg: '#2D1B3D',
+    textColor: 'rgba(255,255,255,0.7)',
+    accentColor: '#F5D07A',
+  },
+  cream: {
+    name: 'Vintage Cream',
+    headerBg: '#F3E8D8',
+    headerColor: '#4A2C11',
+    frameBg: '#E7DAC5',
+    footerBg: '#F3E8D8',
+    textColor: '#5C3D2E',
+    accentColor: '#8C5A3C',
+  },
+  noir: {
+    name: 'Midnight Noir',
+    headerBg: '#121214',
+    headerColor: '#F8F9FA',
+    frameBg: '#222226',
+    footerBg: '#121214',
+    textColor: 'rgba(255,255,255,0.65)',
+    accentColor: '#E0E0E0',
+  },
+  blush: {
+    name: 'Blush Rose',
+    headerBg: '#F5D2CB',
+    headerColor: '#4A1D24',
+    frameBg: '#EAC2BA',
+    footerBg: '#F5D2CB',
+    textColor: '#5E2830',
+    accentColor: '#8B3847',
+  },
+  sage: {
+    name: 'Sage Modern',
+    headerBg: '#26382B',
+    headerColor: '#C6D4C0',
+    frameBg: '#34493A',
+    footerBg: '#26382B',
+    textColor: 'rgba(255,255,255,0.7)',
+    accentColor: '#A8C2A0',
+  },
+}
 
 const today = () =>
   new Date().toLocaleDateString('en-IN', {
@@ -10,6 +58,11 @@ const today = () =>
   })
 
 const Strip = ({ photos, onReshoot }) => {
+  const [themeKey, setThemeKey] = useState('plum')
+  const [caption, setCaption] = useState('')
+
+  const theme = STRIP_THEMES[themeKey] || STRIP_THEMES.plum
+
   const handleDownload = useCallback(async () => {
     const el = document.getElementById('sc-strip')
     if (!el) return
@@ -24,9 +77,50 @@ const Strip = ({ photos, onReshoot }) => {
     <div className="strip-page">
       <p className="strip-page__label">Your strip is ready!</p>
 
+      {/* Strip Customization Controls */}
+      <div className="strip-customizer">
+        <div className="customizer-section">
+          <label htmlFor="caption-input" className="customizer-label">Custom Keepsake Note</label>
+          <input
+            id="caption-input"
+            type="text"
+            className="customizer-input"
+            placeholder="e.g. Best Day Ever! (optional)"
+            value={caption}
+            maxLength={45}
+            onChange={(e) => setCaption(e.target.value)}
+          />
+        </div>
+
+        <div className="customizer-section">
+          <span className="customizer-label">Strip Theme</span>
+          <div className="theme-pills">
+            {Object.entries(STRIP_THEMES).map(([key, t]) => (
+              <button
+                key={key}
+                type="button"
+                className={`theme-pill ${themeKey === key ? 'theme-pill--active' : ''}`}
+                onClick={() => setThemeKey(key)}
+              >
+                <span className="theme-pill__swatch" style={{ backgroundColor: t.headerBg }} />
+                {t.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <motion.div
         id="sc-strip"
         className="strip"
+        style={{
+          '--strip-header-bg': theme.headerBg,
+          '--strip-header-color': theme.headerColor,
+          '--strip-frame-bg': theme.frameBg,
+          '--strip-footer-bg': theme.footerBg,
+          '--strip-text-color': theme.textColor,
+          '--strip-accent-color': theme.accentColor,
+        }}
         initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
@@ -55,10 +149,15 @@ const Strip = ({ photos, onReshoot }) => {
         </div>
 
         <div className="strip__footer">
-          <span className="strip__date">{today()}</span>
-          <span className="strip__mood">
-            {photos[0]?.mood ?? ''} mood
-          </span>
+          {caption.trim() && (
+            <p className="strip__caption">"{caption.trim()}"</p>
+          )}
+          <div className="strip__meta">
+            <span className="strip__date">{today()}</span>
+            <span className="strip__mood">
+              {photos[0]?.mood ?? ''} mood
+            </span>
+          </div>
         </div>
       </motion.div>
 
