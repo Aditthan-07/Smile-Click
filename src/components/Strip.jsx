@@ -52,6 +52,15 @@ const STRIP_THEMES = {
   },
 }
 
+const AVAILABLE_STICKERS = [
+  { id: 'sparkles', label: '✨ Sparkles' },
+  { id: 'heart', label: '💖 Love' },
+  { id: 'peace', label: '✌️ Chill' },
+  { id: 'flower', label: '🌸 Bloom' },
+  { id: 'star', label: '⭐ Star' },
+  { id: 'camera', label: '📸 Snap' },
+]
+
 const today = () =>
   new Date().toLocaleDateString('en-IN', {
     day: 'numeric', month: 'long', year: 'numeric',
@@ -60,8 +69,15 @@ const today = () =>
 const Strip = ({ photos, onReshoot }) => {
   const [themeKey, setThemeKey] = useState('plum')
   const [caption, setCaption] = useState('')
+  const [selectedStickers, setSelectedStickers] = useState(['sparkles'])
 
   const theme = STRIP_THEMES[themeKey] || STRIP_THEMES.plum
+
+  const toggleSticker = useCallback((id) => {
+    setSelectedStickers((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
+    )
+  }, [])
 
   const handleDownload = useCallback(async () => {
     const el = document.getElementById('sc-strip')
@@ -108,6 +124,22 @@ const Strip = ({ photos, onReshoot }) => {
             ))}
           </div>
         </div>
+
+        <div className="customizer-section">
+          <span className="customizer-label">Decorative Stamps</span>
+          <div className="sticker-pills">
+            {AVAILABLE_STICKERS.map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                className={`sticker-pill ${selectedStickers.includes(st.id) ? 'sticker-pill--active' : ''}`}
+                onClick={() => toggleSticker(st.id)}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <motion.div
@@ -127,6 +159,15 @@ const Strip = ({ photos, onReshoot }) => {
       >
         <div className="strip__header">
           <span className="strip__wordmark">SmileClick</span>
+          {selectedStickers.length > 0 && (
+            <div className="strip__header-stickers">
+              {selectedStickers.map((id) => (
+                <span key={id} className="strip__sticker-tag">
+                  {AVAILABLE_STICKERS.find((s) => s.id === id)?.label.split(' ')[0]}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="strip__frames">

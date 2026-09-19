@@ -98,6 +98,35 @@
   flex-shrink: 0;
 }
 
+.sticker-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sticker-pill {
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(45, 27, 61, 0.12);
+  color: var(--clr-muted);
+  background: transparent;
+  transition: all 0.18s ease;
+}
+
+.sticker-pill:hover {
+  border-color: var(--clr-plum);
+  color: var(--clr-plum);
+}
+
+.sticker-pill--active {
+  background: var(--clr-plum);
+  color: #fff;
+  border-color: var(--clr-plum);
+  box-shadow: 0 1px 4px rgba(45, 27, 61, 0.15);
+}
+
 /* ── The strip card ──────────────────────────────────────── */
 .strip {
   background: var(--strip-header-bg, #fff);
@@ -116,7 +145,7 @@
   padding: 0.75rem 1rem;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
 }
 
 .strip__wordmark {
@@ -124,6 +153,17 @@
   font-size: 1rem;
   color: var(--strip-header-color, var(--clr-amber));
   letter-spacing: 0.04em;
+}
+
+.strip__header-stickers {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.strip__sticker-tag {
+  font-size: 0.95rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
 }
 
 .strip__frames {
