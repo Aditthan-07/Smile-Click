@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import html2canvas from 'html2canvas'
 import { motion } from 'framer-motion'
 import { getMoodFilter } from '../hooks/usePhotoSequence'
@@ -81,18 +81,36 @@ const Strip = ({ photos, onReshoot }) => {
   }, [])
 
   const [copyStatus, setCopyStatus] = useState('') // '' | 'copied' | 'unsupported' | 'error'
+  const copyTimerRef = useRef(null)
+
+  const scheduleCopyStatusClear = useCallback(() => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => {
+      setCopyStatus('')
+      copyTimerRef.current = null
+    }, 2000)
+  }, [])
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
 
   const handleDownload = useCallback(async () => {
-    const el = document.getElementById('sc-strip')
-    if (!el) return
-    const canvas = await html2canvas(el, { useCORS: true, scale: 2 })
-    const link = document.createElement('a')
-    link.href = canvas.toDataURL('image/jpeg', 0.92)
-    link.download = `smileclick-${layoutMode}-${Date.now()}.jpg`
-    link.click()
+    try {
+      const el = document.getElementById('sc-strip')
+      if (!el) return
+      const canvas = await html2canvas(el, { useCORS: true, scale: 2 })
+      const link = document.createElement('a')
+      link.href = canvas.toDataURL('image/jpeg', 0.92)
+      link.download = `smileclick-${layoutMode}-${Date.now()}.jpg`
+      link.click()
+    } catch (err) {
+      console.debug('Strip download failed', err)
+    }
   }, [layoutMode])
 
   const handleDownloadSingle = useCallback((src, index) => {
+    if (!src) return
     const link = document.createElement('a')
     link.href = src
     link.download = `smileclick-snap-${index + 1}-${Date.now()}.jpg`
@@ -105,28 +123,32 @@ const Strip = ({ photos, onReshoot }) => {
       if (!el) return
       const canvas = await html2canvas(el, { useCORS: true, scale: 2 })
       canvas.toBlob(async (blob) => {
-        if (!blob) return
+        if (!blob) {
+          setCopyStatus('error')
+          scheduleCopyStatusClear()
+          return
+        }
         if (navigator.clipboard && window.ClipboardItem) {
           try {
             await navigator.clipboard.write([
               new window.ClipboardItem({ 'image/png': blob })
             ])
             setCopyStatus('copied')
-            setTimeout(() => setCopyStatus(''), 2000)
+            scheduleCopyStatusClear()
           } catch {
             setCopyStatus('error')
-            setTimeout(() => setCopyStatus(''), 2000)
+            scheduleCopyStatusClear()
           }
         } else {
           setCopyStatus('unsupported')
-          setTimeout(() => setCopyStatus(''), 2000)
+          scheduleCopyStatusClear()
         }
       }, 'image/png')
     } catch {
       setCopyStatus('error')
-      setTimeout(() => setCopyStatus(''), 2000)
+      scheduleCopyStatusClear()
     }
-  }, [])
+  }, [scheduleCopyStatusClear])
 
   const handleShare = useCallback(async () => {
     try {
@@ -162,6 +184,7 @@ const Strip = ({ photos, onReshoot }) => {
           <div className="layout-pills">
             <button
               type="button"
+              aria-pressed={layoutMode === 'vertical'}
               className={`layout-pill ${layoutMode === 'vertical' ? 'layout-pill--active' : ''}`}
               onClick={() => setLayoutMode('vertical')}
             >
@@ -169,6 +192,7 @@ const Strip = ({ photos, onReshoot }) => {
             </button>
             <button
               type="button"
+              aria-pressed={layoutMode === 'grid'}
               className={`layout-pill ${layoutMode === 'grid' ? 'layout-pill--active' : ''}`}
               onClick={() => setLayoutMode('grid')}
             >
@@ -197,6 +221,7 @@ const Strip = ({ photos, onReshoot }) => {
               <button
                 key={key}
                 type="button"
+                aria-pressed={themeKey === key}
                 className={`theme-pill ${themeKey === key ? 'theme-pill--active' : ''}`}
                 onClick={() => setThemeKey(key)}
               >
@@ -214,6 +239,7 @@ const Strip = ({ photos, onReshoot }) => {
               <button
                 key={st.id}
                 type="button"
+                aria-pressed={selectedStickers.includes(st.id)}
                 className={`sticker-pill ${selectedStickers.includes(st.id) ? 'sticker-pill--active' : ''}`}
                 onClick={() => toggleSticker(st.id)}
               >
