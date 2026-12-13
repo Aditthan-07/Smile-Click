@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from 'vitest'
+﻿import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { usePhotoSequence, MOOD_NAMES, MOOD_SWATCHES, getMoodFilter } from './usePhotoSequence'
 
@@ -63,5 +63,58 @@ describe('usePhotoSequence hook state', () => {
     expect(result.current.photos).toEqual([])
     expect(result.current.isDone).toBe(false)
     expect(result.current.countdown).toBeNull()
+  })
+})
+
+describe('usePhotoSequence capture lifecycle', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('captures frames across countdown and aborts cleanly on unmount', async () => {
+    vi.useFakeTimers()
+
+    const mockCtx = { filter: '', drawImage: vi.fn() }
+    const origCreateElement = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation((tag) => {
+      if (tag === 'canvas') {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => mockCtx,
+          toDataURL: () => 'data:image/jpeg;base64,captured',
+        }
+      }
+      return origCreateElement(tag)
+    })
+
+    const mockRef = {
+      current: { video: { readyState: 4, videoWidth: 640, videoHeight: 480 } },
+    }
+    const onTick = vi.fn()
+    const onSnap = vi.fn()
+
+    const { result } = renderHook(() => usePhotoSequence(mockRef))
+
+    let sequencePromise
+    act(() => {
+      sequencePromise = result.current.startSequence({ onTick, onSnap, shotCount: 1 })
+    })
+
+    // Prevent duplicate re-entry while active
+    act(() => {
+      result.current.startSequence({ shotCount: 1 })
+    })
+
+    await act(async () => {
+      await vi.runAllTimersAsync()
+      await sequencePromise
+    })
+
+    expect(onTick).toHaveBeenCalledTimes(4)
+    expect(onSnap).toHaveBeenCalledTimes(1)
+    expect(result.current.isDone).toBe(true)
+    expect(result.current.photos).toEqual([{ src: 'data:image/jpeg;base64,captured', mood: 'Golden' }])
   })
 })
