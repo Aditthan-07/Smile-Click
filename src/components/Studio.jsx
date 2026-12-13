@@ -14,6 +14,7 @@ const VIDEO_CONSTRAINTS = {
 
 const Studio = ({ onExit }) => {
   const webcamRef = useRef(null)
+  const flashTimerRef = useRef(null)
   const [camStatus, setCamStatus] = useState('pending') // pending | ready | denied | error
   const [camError, setCamError] = useState('')
   const [soundEnabled, setSoundEnabled] = useState(true)
@@ -58,8 +59,16 @@ const Studio = ({ onExit }) => {
       playShutter()
     }
     setIsFlashing(true)
-    setTimeout(() => setIsFlashing(false), 260)
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+    flashTimerRef.current = setTimeout(() => {
+      setIsFlashing(false)
+      flashTimerRef.current = null
+    }, 260)
   }, [soundEnabled])
+
+  useEffect(() => () => {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current)
+  }, [])
 
   const handleStartShooting = useCallback(() => {
     startSequence({
@@ -208,6 +217,8 @@ const Studio = ({ onExit }) => {
                 {[1, 3, 4].map((count) => (
                   <button
                     key={count}
+                    type="button"
+                    aria-pressed={shotCount === count}
                     className={`shot-pill ${shotCount === count ? 'shot-pill--active' : ''}`}
                     onClick={() => setShotCount(count)}
                     disabled={isCapturing}
@@ -224,6 +235,8 @@ const Studio = ({ onExit }) => {
                 {MOOD_NAMES.map((mood) => (
                   <button
                     key={mood}
+                    type="button"
+                    aria-pressed={activeMood === mood}
                     className={`mood-pill ${activeMood === mood ? 'mood-pill--active' : ''}`}
                     onClick={() => setActiveMood(mood)}
                     disabled={isCapturing}

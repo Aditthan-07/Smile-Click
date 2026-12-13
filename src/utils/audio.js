@@ -10,7 +10,7 @@ function getAudioContext() {
     audioCtx = new AudioCtx()
   }
   if (audioCtx.state === 'suspended') {
-    audioCtx.resume()
+    Promise.resolve(audioCtx.resume()).catch(() => {})
   }
   return audioCtx
 }
@@ -20,20 +20,23 @@ export function playBeep(freq = 660, duration = 0.08, type = 'sine') {
     const ctx = getAudioContext()
     if (!ctx) return
 
+    const safeFreq = Math.max(20, Number(freq) || 660)
+    const safeDuration = Math.max(0.01, Number(duration) || 0.08)
+
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
 
     osc.type = type
-    osc.frequency.setValueAtTime(freq, ctx.currentTime)
+    osc.frequency.setValueAtTime(safeFreq, ctx.currentTime)
 
     gain.gain.setValueAtTime(0.2, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + safeDuration)
 
     osc.connect(gain)
     gain.connect(ctx.destination)
 
     osc.start()
-    osc.stop(ctx.currentTime + duration)
+    osc.stop(ctx.currentTime + safeDuration)
   } catch (err) {
     console.debug('Audio playback suppressed', err)
   }
