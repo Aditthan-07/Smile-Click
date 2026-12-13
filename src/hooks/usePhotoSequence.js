@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 const MOODS = {
   Golden: 'contrast(1.05) sepia(0.35) saturate(1.2) brightness(1.1) hue-rotate(-5deg)',
@@ -42,49 +42,78 @@ export function usePhotoSequence(webcamRef) {
   const [isCapturing, setIsCapturing] = useState(false)
   const [isDone, setIsDone] = useState(false)
   const [activeMood, setActiveMood] = useState('Golden')
+  const isCapturingRef = useRef(false)
+  const cancelledRef = useRef(false)
+
+  useEffect(() => {
+    cancelledRef.current = false
+    return () => {
+      cancelledRef.current = true
+    }
+  }, [])
 
   const captureFrame = useCallback((mood) => {
     const video = webcamRef.current?.video
-    if (!video || video.readyState < 2) return null
+    if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null
 
     const canvas = document.createElement('canvas')
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
     const ctx = canvas.getContext('2d')
+    if (!ctx) return null
     ctx.filter = getMoodFilter(mood)
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
     return canvas.toDataURL('image/jpeg', 0.92)
   }, [webcamRef])
 
   const startSequence = useCallback(async (options = {}) => {
+    if (isCapturingRef.current) return
     const { onTick, onSnap, shotCount = 3 } = options
+    const safeShots = Math.max(1, Math.min(8, Number(shotCount) || 3))
+
+    cancelledRef.current = false
+    isCapturingRef.current = true
     setIsCapturing(true)
     setPhotos([])
     setIsDone(false)
 
     const captured = []
 
-    for (let i = 0; i < shotCount; i++) {
-      for (const label of ['3', '2', '1', '😄']) {
-        setCountdown(label)
-        if (onTick) onTick(label)
-        await delay(label === '😄' ? 600 : 900)
+    try {
+      for (let i = 0; i < safeShots; i++) {
+        for (const label of ['3', '2', '1', '😄']) {
+          if (cancelledRef.current) return
+          setCountdown(label)
+          if (onTick) onTick(label)
+          await delay(label === '😄' ? 600 : 900)
+        }
+        if (cancelledRef.current) return
+        if (onSnap) onSnap()
+        const src = captureFrame(activeMood)
+        if (src) captured.push({ src, mood: activeMood })
+        setCountdown(null)
+        await delay(400)
       }
-      if (onSnap) onSnap()
-      const src = captureFrame(activeMood)
-      if (src) captured.push({ src, mood: activeMood })
-      setCountdown(null)
-      await delay(400)
-    }
 
-    setPhotos(captured)
-    setIsCapturing(false)
-    setIsDone(true)
+      if (!cancelledRef.current) {
+        setPhotos(captured)
+        setIsDone(true)
+      }
+    } finally {
+      isCapturingRef.current = false
+      if (!cancelledRef.current) {
+        setIsCapturing(false)
+        setCountdown(null)
+      }
+    }
   }, [activeMood, captureFrame])
 
   const reset = useCallback(() => {
+    cancelledRef.current = true
+    isCapturingRef.current = false
     setPhotos([])
     setIsDone(false)
+    setIsCapturing(false)
     setCountdown(null)
   }, [])
 
