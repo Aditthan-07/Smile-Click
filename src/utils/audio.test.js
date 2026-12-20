@@ -9,6 +9,12 @@ describe('Web Audio synthesizer utilities', () => {
     vi.restoreAllMocks()
   })
 
+  it('no-ops safely when AudioContext is unavailable', () => {
+    window.AudioContext = undefined
+    expect(() => playBeep()).not.toThrow()
+    expect(() => playShutter()).not.toThrow()
+  })
+
   it('plays synthesized beep and handles suspended resume rejection gracefully', () => {
     const startMock = vi.fn()
     const stopMock = vi.fn()
