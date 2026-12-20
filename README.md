@@ -26,7 +26,7 @@ A modern, smile-focused digital photo booth web application built with **React 1
 - 📋 **1-Click Copy & Social Share**: Copy strip directly to your clipboard or share using the native Web Share API.
 - 💾 **High-Res Export & Single Photo Downloads**: Download the full styled strip as a crisp JPEG or save individual photo snaps.
 - ⌨️ **Keyboard Shortcuts**: Control the booth hands-free (`Space` to shoot, `M` to cycle mood, `Esc` to exit).
-- 🧪 **Automated Testing Suite**: Full unit and component test coverage powered by **Vitest** and **React Testing Library**.
+- 🧪 **Automated Testing Suite**: Full unit and component test coverage powered by **Vitest** and **React Testing Library** (`npm test -- --run`).
 - 🚀 **Automated CI/CD**: Continuous integration workflow with GitHub Actions validating linting, testing, and production builds.
 
 ---
