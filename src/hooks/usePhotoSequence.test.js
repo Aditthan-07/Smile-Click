@@ -117,4 +117,41 @@ describe('usePhotoSequence capture lifecycle', () => {
     expect(result.current.isDone).toBe(true)
     expect(result.current.photos).toEqual([{ src: 'data:image/jpeg;base64,captured', mood: 'Golden' }])
   })
+
+  it('clamps out-of-range shotCount zero cleanly to one shot instead of defaulting to three', async () => {
+    vi.useFakeTimers()
+
+    const mockCtx = { filter: '', drawImage: vi.fn() }
+    const origCreateElement = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation((tag) => {
+      if (tag === 'canvas') {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => mockCtx,
+          toDataURL: () => 'data:image/jpeg;base64,clamped',
+        }
+      }
+      return origCreateElement(tag)
+    })
+
+    const mockRef = {
+      current: { video: { readyState: 4, videoWidth: 640, videoHeight: 480 } },
+    }
+    const onSnap = vi.fn()
+    const { result } = renderHook(() => usePhotoSequence(mockRef))
+
+    let sequencePromise
+    act(() => {
+      sequencePromise = result.current.startSequence({ onSnap, shotCount: 0 })
+    })
+
+    await act(async () => {
+      await vi.runAllTimersAsync()
+      await sequencePromise
+    })
+
+    expect(onSnap).toHaveBeenCalledTimes(1)
+    expect(result.current.photos).toHaveLength(1)
+  })
 })

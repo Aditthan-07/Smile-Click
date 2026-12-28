@@ -159,11 +159,17 @@ const Strip = ({ photos, onReshoot }) => {
         if (!blob) return
         const file = new File([blob], `smileclick-${Date.now()}.png`, { type: 'image/png' })
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'My SmileClick Photobooth Strip',
-            text: 'Look at our photo booth strip from SmileClick! 📸✨',
-          })
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'My SmileClick Photobooth Strip',
+              text: 'Look at our photo booth strip from SmileClick! 📸✨',
+            })
+          } catch (err) {
+            if (err?.name !== 'AbortError') {
+              handleCopyImage()
+            }
+          }
         } else {
           handleCopyImage()
         }

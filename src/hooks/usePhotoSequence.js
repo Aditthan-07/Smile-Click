@@ -69,7 +69,10 @@ export function usePhotoSequence(webcamRef) {
   const startSequence = useCallback(async (options = {}) => {
     if (isCapturingRef.current) return
     const { onTick, onSnap, shotCount = 3 } = options
-    const safeShots = Math.max(1, Math.min(8, Number(shotCount) || 3))
+    const parsedShots = Number(shotCount)
+    const safeShots = Number.isFinite(parsedShots)
+      ? Math.max(1, Math.min(8, Math.trunc(parsedShots)))
+      : 3
 
     cancelledRef.current = false
     isCapturingRef.current = true
